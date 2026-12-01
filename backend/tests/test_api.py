@@ -10,6 +10,8 @@ import hashlib
 import hmac
 import io
 import json
+from datetime import UTC, datetime, timedelta
+from email.utils import format_datetime
 
 import httpx
 import pytest
@@ -194,15 +196,19 @@ def test_rbac(client, web):
 def test_full_editorial_workflow(client, web):
     """Source → ingestion → assignment → matches → research → image → article → approval → publish → audit."""
     admin = setup_admin(client)
+    # Dates relative to now: matching only looks back a few days, so fixed dates age out.
+    now = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
+    def ago(hours: int) -> str:
+        return format_datetime(now - timedelta(hours=hours), usegmt=True)
     web.add(FEED, rss([
         {"title": "DHAKA, Nov 17 (Reuters) - Bangladesh garment factories reopen after wage protests",
          "link": "https://news.example.com/a/1", "description": "Garment workers in Dhaka returned on Monday after weeks of protests.",
-         "pubDate": "Mon, 17 Nov 2026 08:00:00 GMT"},
+         "pubDate": ago(3)},
         {"title": "Bangladesh garment factories reopen after protests over wages",
          "link": "https://news.example.com/a/2", "description": "Factories in Dhaka and Chittagong reopened.",
-         "pubDate": "Mon, 17 Nov 2026 09:00:00 GMT"},
+         "pubDate": ago(2)},
         {"title": "Local football club wins the cup", "link": "https://news.example.com/a/3",
-         "description": "A sports story about the final.", "pubDate": "Mon, 17 Nov 2026 07:00:00 GMT"},
+         "description": "A sports story about the final.", "pubDate": ago(4)},
     ]))
 
     # 1. Source manager: test, create, refresh.
