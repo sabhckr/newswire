@@ -1,5 +1,7 @@
 # NEWSWIRE
 
+[![CI](https://github.com/sabhckr/newswire/actions/workflows/ci.yml/badge.svg)](https://github.com/sabhckr/newswire/actions/workflows/ci.yml)
+
 A self-hosted newsroom intelligence and publishing platform that runs without AI and without
 paid services.
 
